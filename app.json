@@ -1,0 +1,25 @@
+{
+  "expo": {
+    "name": "LightEvents Organizer",
+    "slug": "lightevents-organizer-mobile",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "scheme": "lighteventsorganizer",
+    "userInterfaceStyle": "light",
+    "assetBundlePatterns": ["**/*"],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.lightevents.organizer",
+      "infoPlist": {
+        "NSCameraUsageDescription": "LightEvents Organizer uses the camera to scan attendee QR tickets for check-in."
+      }
+    },
+    "android": {
+      "package": "com.lightevents.organizer",
+      "permissions": ["CAMERA"]
+    },
+    "web": {
+      "bundler": "metro"
+    }
+  }
+}
