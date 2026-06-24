@@ -2,6 +2,10 @@
 
 React Native / Expo MVP for event organizers working at the door or on the move.
 
+## Documentation
+
+Voir la documentation fonctionnelle centrale dans le backend : `lightEventsBA/docs/LIGHTEVENTS_GUIDE_FR.md`.
+
 ## What is included
 
 - Email + one-time-code login through the existing backend:
@@ -72,7 +76,7 @@ Then open with Expo Go, Android emulator, iOS simulator, or web.
 
 ## Backend assumptions
 
-The app is intentionally thin and uses the existing LightEvents backend. It expects event objects to include ticket types when available. If an event does not include `ticketTypes`, the box-office screen will show an empty ticket selector until the backend response is expanded or a dedicated ticket endpoint is added.
+The app is intentionally thin and uses the existing LightEvents backend. It accepts event ticket types from either `tickets` or `ticketTypes`, depending on the API response shape.
 
 The waitlist/refunds/promos/seating/team/marketing/webhooks screens are simple MVP shells with local note capture and are ready to wire to the new `/api` EventOps endpoints added in the backend.
 

@@ -126,12 +126,12 @@ export default function App() {
         {active === 'dashboard' && <DashboardScreen dashboard={dashboard} />}
         {active === 'scanner' && <ScannerScreen selectedEvent={selectedEvent} />}
         {active === 'boxOffice' && <BoxOfficeScreen events={events} selectedEventId={selectedEventId} onSelectEvent={setSelectedEventId} />}
-        {active === 'waitlist' && <SimpleOpsScreen title="Waitlist" bullets={["Add walk-up guests when a ticket tier is sold out.", "Mark priority, notes and preferred contact channel.", "Backend endpoint pending; this screen is ready to wire to /api/waitlist."]} />}
-        {active === 'refunds' && <SimpleOpsScreen title="Refunds" bullets={["Search a reservation reference or buyer email.", "Capture refund reason and internal note.", "Backend endpoint pending; safe no-op MVP screen."]} />}
-        {active === 'promos' && <SimpleOpsScreen title="Promos" bullets={["Create promo codes, quota and expiry.", "Preview discount impact before publishing.", "Backend endpoint pending; wire to /api/promos when available."]} />}
-        {active === 'seating' && <SimpleOpsScreen title="Seating" bullets={["Track zones, rows and reserved seats.", "Use notes for accessibility or VIP placement.", "Backend endpoint pending; supports future seating map integration."]} />}
-        {active === 'team' && <SimpleOpsScreen title="Team" bullets={["Invite check-in staff, cashiers and marketers.", "Assign roles per event.", "Backend endpoint pending; token-based role calls can be added here."]} />}
-        {active === 'marketing' && <SimpleOpsScreen title="Marketing" bullets={["Quick checklist for WhatsApp, email, QR flyers and social posts.", "Track campaign notes for each event.", "Backend endpoint pending; analytics hooks can feed the dashboard."]} />}
+        {active === 'waitlist' && <SimpleOpsScreen title="Waitlist" bullets={["Add walk-up guests when a ticket tier is sold out.", "Mark priority, notes and preferred contact channel.", "Backend ready: /api/waitlist and /api/events/{id}/waitlist."]} />}
+        {active === 'refunds' && <SimpleOpsScreen title="Refunds" bullets={["Search a reservation reference or buyer email.", "Capture refund reason and internal note.", "Backend ready: /api/refunds for requests and status updates."]} />}
+        {active === 'promos' && <SimpleOpsScreen title="Promos" bullets={["Create promo codes, quota and expiry.", "Preview discount impact before publishing.", "Backend ready: /api/promo-codes and /api/promo-codes/redeem."]} />}
+        {active === 'seating' && <SimpleOpsScreen title="Seating" bullets={["Track zones, rows and reserved seats.", "Use notes for accessibility or VIP placement.", "Backend ready: /api/seat-maps, /api/seat-maps/seats and seat reserve/release."]} />}
+        {active === 'team' && <SimpleOpsScreen title="Team" bullets={["Invite check-in staff, cashiers and marketers.", "Assign roles per event.", "Backend ready: /api/team-members and /api/events/{id}/team."]} />}
+        {active === 'marketing' && <SimpleOpsScreen title="Marketing" bullets={["Quick checklist for WhatsApp, email, QR flyers and social posts.", "Track campaign notes for each event.", "Backend ready: /api/marketing-campaigns and /api/tracking-links."]} />}
         {active === 'settings' && <SettingsScreen account={account} apiBase={API_BASE} eventCount={events.length} />}
       </ScrollView>
     </SafeAreaView>
@@ -193,7 +193,7 @@ function EventsScreen({ events, selectedEventId, onSelect, onRefresh }: { events
         <Pressable key={event.id} style={[styles.card, selectedEventId === event.id && styles.cardSelected]} onPress={() => onSelect(event.id)}>
           <Text style={styles.cardTitle}>{event.title}</Text>
           <Text style={styles.subtle}>{formatDate(event.startsAt)} · {event.city || 'Online'} {event.country ? `, ${event.country}` : ''}</Text>
-          <Text style={styles.subtle}>Capacity {event.capacity} · {event.ticketTypes?.length ?? 0} ticket types</Text>
+          <Text style={styles.subtle}>Capacity {event.capacity} · {(event.tickets ?? event.ticketTypes ?? []).length} ticket types</Text>
         </Pressable>
       ))}
     </View>
@@ -287,7 +287,8 @@ function ScannerScreen({ selectedEvent }: { selectedEvent?: Event }) {
 
 function BoxOfficeScreen({ events, selectedEventId, onSelectEvent }: { events: Event[]; selectedEventId: number | null; onSelectEvent: (id: number) => void }) {
   const event = events.find((item) => item.id === selectedEventId) ?? events[0];
-  const firstTicket = event?.ticketTypes?.[0];
+  const tickets = event?.tickets ?? event?.ticketTypes ?? [];
+  const firstTicket = tickets[0];
   const [ticketTypeId, setTicketTypeId] = useState<string>('');
   const [buyerName, setBuyerName] = useState('');
   const [buyerEmail, setBuyerEmail] = useState('');
@@ -323,7 +324,7 @@ function BoxOfficeScreen({ events, selectedEventId, onSelectEvent }: { events: E
     <View>
       <SectionHeader title="Box office sale" />
       <EventPicker events={events} selectedEventId={event?.id ?? null} onSelect={onSelectEvent} />
-      <TicketPicker tickets={event?.ticketTypes ?? []} selectedId={ticketTypeId} onSelect={setTicketTypeId} />
+      <TicketPicker tickets={tickets} selectedId={ticketTypeId} onSelect={setTicketTypeId} />
       <Field label="Buyer name" value={buyerName} onChangeText={setBuyerName} placeholder="Full name" />
       <Field label="Buyer email" value={buyerEmail} onChangeText={setBuyerEmail} placeholder="buyer@example.com" keyboardType="email-address" autoCapitalize="none" />
       <Field label="Phone / WhatsApp" value={buyerPhone} onChangeText={setBuyerPhone} placeholder="+225…" keyboardType="phone-pad" />

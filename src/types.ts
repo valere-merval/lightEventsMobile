@@ -37,6 +37,7 @@ export type Event = {
   capacity: number;
   status?: string;
   ticketTypes?: TicketType[];
+  tickets?: TicketType[];
 };
 
 export type Attendee = {
